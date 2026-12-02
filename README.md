@@ -27,7 +27,17 @@ Os dados são públicos e anonimizados, obtidos diretamente no [Portal de Dados 
    * *Ensino > Matrículas em Componentes*
    * *Ensino > Turmas*
    * *Ensino > Componentes Curriculares*
-2. Salve os arquivos brutos na pasta `data/raw/` (não versionada no Git devido ao tamanho dos arquivos).
+2. Salve os arquivos brutos na pasta `dados/` (não versionada no Git devido ao tamanho dos arquivos).
+3. Execute o ´script_juntar_dados.py´.
+
+### Como obter os dados sem download
+1. Instale as dependências
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install ipykernel pandas numpy matplotlib seaborn gdown
+```
+2. Siga os scripts do notebook.
 
 ---
 
