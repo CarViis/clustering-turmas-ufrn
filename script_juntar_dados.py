@@ -1,36 +1,32 @@
-import pandas as pd
 from pathlib import Path
+import re
+import pandas as pd
 
-pasta = Path("dados")            # pasta onde estão os 8 CSVs
-arquivos = sorted(pasta.glob("*.csv"))
+PASTA_DADOS = Path("dados")
 
-def ler(arq):
-    # tenta combinações comuns de separador/encoding dos dados abertos brasileiros
-    for enc in ("utf-8", "latin-1"):
-        for sep in (";", ","):
-            try:
-                df = pd.read_csv(arq, sep=sep, encoding=enc, low_memory=False)
-                if df.shape[1] > 1:      # separador certo gera mais de 1 coluna
-                    return df
-            except Exception:
+def juntar_arquivos(padrao: str, arquivo_saida: str, extrair_semestre: bool = False):
+    arquivos = sorted(PASTA_DADOS.glob(padrao))
+    if not arquivos:
+        print(f"Nenhum arquivo encontrado para: {padrao}")
+        return
+
+    dfs = []
+    for arq in arquivos:
+        df = pd.read_csv(arq, sep=";", low_memory=False)
+        if extrair_semestre:
+            match = re.search(r"(20\d{2})[.-]([12])", arq.stem)
+            if not match:
+                print(f"Ignorado (sem semestre no nome): {arq.name}")
                 continue
-    raise ValueError(f"Não consegui ler {arq.name}")
+            df.insert(0, "semestre_letivo", f"{match.group(1)}.{match.group(2)}")
+        dfs.append(df)
+        print(f"Lido: {arq.name} ({len(df):,} linhas)")
 
-dfs = []
-for arq in arquivos:
-    df = ler(arq)
-    df.insert(0, "semestre_letivo", arq.stem.split("-")[1])   # "matriculas-2022.1" -> "2022.1" na coluna 0
-    print(arq.name, df.shape)
-    dfs.append(df)
+    if dfs:
+        df_final = pd.concat(dfs, ignore_index=True)
+        df_final.to_csv(arquivo_saida, sep=";", index=False)
+        print(f"Salvo: {arquivo_saida} ({len(df_final):,} linhas)\n")
 
-'''# confere se as colunas são iguais entre os arquivos
-colunas_ref = set(dfs[0].columns)
-for arq, df in zip(arquivos, dfs):
-    dif = set(df.columns) ^ colunas_ref
-    if dif:
-        print(f"⚠ {arq.name} tem colunas diferentes: {dif}")'''
-
-base = pd.concat(dfs, ignore_index=True)
-print("Total:", base.shape)
-
-base.to_csv("ufrn_consolidado.csv", index=False, sep=";", encoding="utf-8")
+if __name__ == "__main__":
+    juntar_arquivos("turmas*.csv", "turmas_ufrn.csv", extrair_semestre=True)
+    juntar_arquivos("componentes*.csv", "componentes_ufrn.csv", extrair_semestre=False)
