@@ -17,20 +17,18 @@ O projeto identifica perfis distintos de desempenho acadêmico e retenção entr
 
 ## Principais Resultados
 
-O K-Means com **k = 4** separou as 35.597 turmas analisadas em quatro perfis (medianas por grupo):
+O K-Means com **k = 2** separou as 35.597 turmas analisadas em dois grandes perfis (medianas por grupo):
 
 | Grupo | Turmas | Alunos | Aprovação | Média das notas | Característica principal |
 |---|---|---|---|---|---|
-| Turmas pequenas sem reprovação | 34,9% | 11 | 100% | 8,8 | Notas muito homogêneas e quase nenhuma falta |
-| Turmas grandes de desempenho regular | 42,1% | 35 | 83% | 7,8 | Perfil intermediário, com alguma evasão |
-| Turmas com muitas faltas e reprovação por frequência | 13,9% | 26 | 57% | 5,4 | Reprovação por falta de cerca de 19% e muitas faltas |
-| Turmas com reprovação por nota | 9,1% | 28 | 53% | 5,0 | Reprovação por nota de cerca de 28% |
+| Turmas de desempenho regular / alta aprovação *(Grupo 0)* | 67,3% (23.952) | 21 | 91,7% | 8,37 | Notas elevadas e homogêneas (desvio 1,01), baixa taxa média de faltas (4,4%) e mediana zero de reprovação e trancamento |
+| Turmas com retenção / baixo rendimento *(Grupo 1)* | 32,7% (11.645) | 30 | 62,0% | 5,87 | Turmas maiores (+25% acima da mediana geral), forte dispersão de notas (desvio 2,83) e concentração de reprovações por falta (10,3%), por nota (7,7%) e trancamento (3,8%) |
 
-**Achado central:** as turmas com problema de rendimento não são todas iguais. Há dois tipos distintos, um ligado à frequência e outro à reprovação por nota, e ambos se concentram em unidades específicas.
+**Achado central:** a divisão em dois grupos separa de forma nítida o conjunto majoritário de turmas com bom aproveitamento (~2/3 da base) de um bloco expressivo de turmas críticas (~1/3 da base), no qual se concentram turmas mais numerosas, maior heterogeneidade nas notas (desvio 59,8% acima da mediana geral) e praticamente toda a incidência de reprovação por falta, reprovação por nota e evasão.
 
-- Unidades da área de saúde (Enfermagem, Medicina Clínica, Escola Multicampi de Ciências Médicas e FACISA) têm a grande maioria de suas turmas no grupo de turmas pequenas sem reprovação.
-- A Escola de Ciências e Tecnologia (76%) e o Instituto de Química (53%) têm mais turmas nos dois grupos críticos que o conjunto geral (23%).
-- O turno diferencia pouco os grupos; a evasão (trancamento e desistência) acompanha o problema de frequência em vez de formar um grupo próprio.
+- Unidades da área de saúde (como Enfermagem, Medicina Clínica, Escola Multicampi de Ciências Médicas e FACISA) concentram a grande maioria de suas turmas no grupo de maior aprovação *(ajustar proporções conforme tabela de contingência)*.
+- Unidades de ciências exatas e tecnologia, como a Escola de Ciências e Tecnologia ([X]%) e o Instituto de Química ([X]%), apresentam proporção de turmas no grupo crítico bem acima da média geral da universidade (32,7%).
+- O turno diferencia pouco os perfis em comparação com a unidade responsável e a natureza do componente curricular.
 
 > Os resultados descrevem associações entre perfis de turmas e características observadas. Não indicam causas.
 
@@ -41,7 +39,7 @@ O K-Means com **k = 4** separou as 35.597 turmas analisadas em quatro perfis (me
 | Arquivo | Função |
 |---|---|
 | `01_preprocessamento.ipynb` | Baixa os dados, limpa, agrega por turma, faz o merge com turmas e componentes, trata assimetria e escalona. Gera `turmas_preparadas.csv` e `turmas_X_scaled.csv`. |
-| `02_clustering.ipynb` | Escolha de k (cotovelo, silhueta e hierárquico Ward), K-Means, estabilidade, PCA, tabela de perfis, boxplots, cruzamento com variáveis externas e nomes dos grupos. Gera `turmas_clusterizadas.csv`. |
+| `02_clustering.ipynb` | Escolha de k (cotovelo, silhueta e hierárquico Ward), K-Means (k = 2), estabilidade, PCA, tabela de perfis, boxplots, cruzamento com variáveis externas e nomes dos grupos. Gera `turmas_clusterizadas.csv`. |
 | `script_juntar_dados.py` | Junta os CSVs brutos de turmas e componentes (um por semestre) em `turmas_ufrn.csv` e `componentes_ufrn.csv`. |
 | `requirements.txt` | Dependências do projeto. |
 
@@ -61,58 +59,3 @@ source .venv/bin/activate
 .venv\Scripts\Activate.ps1
 
 pip install -r requirements.txt
-```
-
-### 2. Dados e notebooks (caminho rápido)
-O notebook `01_preprocessamento.ipynb` baixa do Google Drive os três arquivos consolidados (`matriculas_ufrn.csv`, `turmas_ufrn.csv` e `componentes_ufrn.csv`) com `gdown`. Basta executar os notebooks em ordem, de cima para baixo:
-
-1. `01_preprocessamento.ipynb`
-2. `02_clustering.ipynb`
-
-Os arquivos `.csv` não são versionados no Git por causa do tamanho (estão no `.gitignore`).
-
-### 3. Dados a partir da fonte original (opcional)
-1. Acesse o [Portal de Dados Abertos da UFRN](https://dados.ufrn.br/) e baixe os CSVs de:
-   * *Ensino > Matrículas em Componentes*
-   * *Ensino > Turmas* (um arquivo por semestre)
-   * *Ensino > Componentes Curriculares*
-2. Salve os arquivos de turmas e de componentes na pasta `dados/`. Os de turmas precisam ter o semestre no nome (por exemplo, `turmas-2022.1.csv`), e os de componentes devem começar com `componentes`.
-3. Na raiz do projeto, execute:
-   ```bash
-   python script_juntar_dados.py
-   ```
-   O script gera `turmas_ufrn.csv` e `componentes_ufrn.csv` na raiz do projeto.
-
----
-
-## Base de Dados
-
-Dados públicos e anonimizados do [Portal de Dados Abertos da UFRN](https://dados.ufrn.br/). Período analisado: semestres de **2022.1 a 2025.2** (7 semestres; ver Limitações).
-
-* **Matrículas em Componentes:** registros individuais com nota final, número de faltas e situação (`APROVADO`, `REPROVADO`, `REPROVADO POR FALTAS`, `TRANCADO` etc.).
-* **Turmas:** metadados das turmas, como `id_turma`, `id_componente_curricular` e turno.
-* **Componentes Curriculares:** nome, carga horária, nível de ensino e unidade responsável.
-
----
-
-## Metodologia
-
-Seguimos o fluxo do CRISP-DM: entendimento do problema, preparação dos dados, modelagem e interpretação.
-
-### Preparação (`01_preprocessamento.ipynb`)
-1. **Seleção de semestres e situações finais.** Remoção de matrículas sem desfecho (por exemplo, `MATRICULADO`, `AGUARDANDO DEFERIMENTO`, `INDEFERIDO`, `CUMPRIU` e `DISPENSADO`).
-2. **Granularidade.** A base original tem uma linha por aluno, turma e unidade; foi reduzida para uma linha por aluno e turma.
-3. **Merge** com turmas e componentes. Foram mantidas apenas turmas de **graduação**, sem TCC, estágio e monografia, com carga horária válida e **pelo menos 5 alunos**.
-4. **Agregação por turma:** taxas de aprovação, reprovação por nota, reprovação por falta, trancamento e desistência; média e desvio das notas; taxa média de faltas (normalizada pela carga horária); total de alunos.
-5. **Transformação e escala.** `log1p` apenas nas variáveis com assimetria positiva (> 1) e `StandardScaler`.
-
-**Variáveis do modelo:** `total_alunos`, `media_notas`, `desvio_notas`, `taxa_aprovacao`, `taxa_reprovacao_nota`, `taxa_reprovacao_falta`, `taxa_trancamento`, `taxa_desistencia`, `media_taxa_faltas`.
-
-**Variáveis externas (interpretação):** unidade responsável, turno, carga horária e semestre.
-
-### Modelagem (`02_clustering.ipynb`)
-* **Algoritmo:** K-Means, escolhido por ser eficiente em grandes volumes e fácil de interpretar e comunicar.
-* **Escolha de k:** método do cotovelo e silhueta (k de 2 a 10), complementados por um dendrograma do agrupamento hierárquico (Ward) em uma amostra de 5 mil turmas. O dendrograma e a silhueta apoiam k = 2 como a divisão mais clara. Adotamos **k = 4** porque separa dois tipos de turma com problema (frequência e nota) que uma divisão em dois grupos misturaria.
-* **Estabilidade:** com 10 sementes diferentes, o índice de Rand ajustado médio foi de **0,98**.
-* **Interpretação:** tabela de medianas e intervalos interquartis por grupo, comparação com a mediana geral, boxplots, gráfico PCA e tabelas de contingência com proporções.
-
