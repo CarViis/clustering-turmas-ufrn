@@ -1,0 +1,4 @@
+# Ignora tudo nesta pasta
+*
+# Exceto este próprio arquivo .gitignore
+!.gitignore

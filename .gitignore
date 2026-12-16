@@ -1,5 +1,6 @@
 dados/*
+__pycache__/
 ufrn_consolidado.csv
-matriculas_ufrn.csv
+matriculas_ufrn
 .venv
 *.csv
