@@ -26,22 +26,37 @@ O K-Means com **k = 2** separou as 35.597 turmas analisadas em dois grandes perf
 
 **Achado central:** a divisão em dois grupos separa de forma nítida o conjunto majoritário de turmas com bom aproveitamento (~2/3 da base) de um bloco expressivo de turmas críticas (~1/3 da base), no qual se concentram turmas mais numerosas, maior heterogeneidade nas notas (desvio 59,8% acima da mediana geral) e praticamente toda a incidência de reprovação por falta, reprovação por nota e evasão.
 
-- Unidades da área de saúde (como Enfermagem, Medicina Clínica, Escola Multicampi de Ciências Médicas e FACISA) concentram a grande maioria de suas turmas no grupo de maior aprovação *(ajustar proporções conforme tabela de contingência)*.
-- Unidades de ciências exatas e tecnologia, como a Escola de Ciências e Tecnologia ([X]%) e o Instituto de Química ([X]%), apresentam proporção de turmas no grupo crítico bem acima da média geral da universidade (32,7%).
-- O turno diferencia pouco os perfis em comparação com a unidade responsável e a natureza do componente curricular.
+- Unidades da área de saúde — como **EMCM (99,9%)**, **FACISA (97,8%)** e **CCS (95,4%)** — concentram a grande maioria de suas turmas no grupo de maior aprovação.
+- Unidades de ciências exatas e tecnologia — como **ECT (86,4%)**, **CCET (63,1%)**, **IQ (63,1%)** e **IMD (61,0%)** — apresentam proporção de turmas no grupo crítico bem acima da média geral da universidade (**32,7%**).
+- O turno diferencia menos os perfis em comparação com o centro acadêmico e a carga horária (com maior incidência crítica no **Noturno: 40,5%** frente a **Matutino: 31,0%** e **Vespertino: 30,5%**).
 
-> Os resultados descrevem associações entre perfis de turmas e características observadas. Não indicam causas.
+> Os resultados descrevem associações entre perfis de turmas e características observadas. Não indicam causas. Uma síntese detalhada dos achados está disponível em [`insights.md`](insights.md).
 
 ---
 
 ## Estrutura do Repositório
 
-| Arquivo | Função |
+```text
+clustering-turmas-ufrn/
+├── dados/                      # Arquivos .csv de entrada e saídas geradas pelos notebooks (ignorados no Git)
+│   └── .gitignore
+├── 00_juntar_dados.ipynb       # (Opcional) Concatena CSVs brutos de turmas e componentes por semestre
+├── 01_preprocessamento.ipynb   # Download, limpeza, agregação por turma, mapeamento de centros e padronização
+├── 02_clustering.ipynb         # Escolha de k, K-Means (k = 2), estabilidade (ARI), PCA, perfis e cruzamentos
+├── mapa_centros.py             # Mapeamento de unidade_responsavel para centros acadêmicos da UFRN
+├── insights.md                 # Relatório formal com os principais insights e resultados do projeto
+├── requirements.txt            # Dependências Python do projeto
+└── README.md                   # Documentação geral do repositório
+```
+
+| Arquivo / Pasta | Função |
 |---|---|
-| `dados/` | Diretório onde ficam os arquivos .csv de entrada e gerados pelos notebooks |
-| `01_preprocessamento.ipynb` | Baixa os dados, limpa, agrega por turma, faz o merge com turmas e componentes, trata assimetria e escalona. Gera `turmas_preparadas.csv` e `turmas_X_scaled.csv`. |
-| `02_clustering.ipynb` | Escolha de k (cotovelo, silhueta e hierárquico Ward), K-Means (k = 2), estabilidade, PCA, tabela de perfis, boxplots, cruzamento com variáveis externas e nomes dos grupos. Gera `turmas_clusterizadas.csv`. |
-| `script_juntar_dados.py` | Junta os CSVs brutos de turmas e componentes (um por semestre) em `turmas_ufrn.csv` e `componentes_ufrn.csv`. |
+| `dados/` | Diretório para os arquivos `.csv` de entrada (`matriculas_ufrn.csv`, `turmas_ufrn.csv`, `componentes_ufrn.csv`) e saídas geradas pelos notebooks (`turmas_preparadas.csv`, `turmas_X_scaled.csv`, `turmas_clusterizadas.csv`). |
+| `00_juntar_dados.ipynb` | Passo opcional que junta os CSVs brutos de turmas e componentes (um por semestre) em `turmas_ufrn.csv` e `componentes_ufrn.csv`. |
+| `01_preprocessamento.ipynb` | Baixa os dados, limpa, agrega por turma, faz o merge com turmas e componentes, mapeia centros (`mapa_centros.py`), trata assimetria (`log1p`) e escalona (`StandardScaler`). Gera `dados/turmas_preparadas.csv` e `dados/turmas_X_scaled.csv`. |
+| `02_clustering.ipynb` | Escolha de `k` (cotovelo, silhueta e hierárquico Ward), K-Means (`k = 2`), estabilidade (ARI), PCA, tabela de perfis, boxplots, cruzamento com variáveis externas e gráficos. Gera `dados/turmas_clusterizadas.csv`. |
+| `mapa_centros.py` | Módulo auxiliar que padroniza os nomes das unidades responsáveis e as mapeia para os 19 centros/unidades acadêmicas da UFRN. |
+| `insights.md` | Relatório formal consolidando os principais resultados, análises por variáveis externas e limitações metodológicas. |
 | `requirements.txt` | Dependências do projeto. |
 
 ---
@@ -93,7 +108,7 @@ Isso gera `turmas_ufrn.csv` e `componentes_ufrn.csv`. Se você pular este passo,
 ### 3. Reprodutibilidade
 
 - O K-Means usa semente fixa (`SEED = 42`), então os resultados se repetem a cada execução.
-- Os números do README foram obtidos com os semestres 2022.1 a 2026.1. Se você atualizar as bases, os valores podem mudar.
+- Os números do README correspondem aos semestres efetivamente presentes na base consolidada (**2022.1 a 2025.2**, exceto **2024.1**; o filtro do pré-processamento já contempla até **2026.1**). Se você atualizar as bases, os valores podem mudar.
 
 ### 4. Problemas comuns
 
