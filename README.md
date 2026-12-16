@@ -38,6 +38,7 @@ O K-Means com **k = 2** separou as 35.597 turmas analisadas em dois grandes perf
 
 | Arquivo | Função |
 |---|---|
+| `dados/` | Diretório onde ficam os arquivos .csv de entrada e gerados pelos notebooks |
 | `01_preprocessamento.ipynb` | Baixa os dados, limpa, agrega por turma, faz o merge com turmas e componentes, trata assimetria e escalona. Gera `turmas_preparadas.csv` e `turmas_X_scaled.csv`. |
 | `02_clustering.ipynb` | Escolha de k (cotovelo, silhueta e hierárquico Ward), K-Means (k = 2), estabilidade, PCA, tabela de perfis, boxplots, cruzamento com variáveis externas e nomes dos grupos. Gera `turmas_clusterizadas.csv`. |
 | `script_juntar_dados.py` | Junta os CSVs brutos de turmas e componentes (um por semestre) em `turmas_ufrn.csv` e `componentes_ufrn.csv`. |
@@ -53,9 +54,52 @@ Requisito: **Python 3.11 ou superior**.
 ```bash
 python -m venv .venv
 
-# Linux / macOS
+# Para Linux / macOS
 source .venv/bin/activate
-# Windows (PowerShell)
+# Para Windows (PowerShell)
 .venv\Scripts\Activate.ps1
 
 pip install -r requirements.txt
+```
+
+### 2. Executar os notebooks
+
+Execute os notebooks **na ordem abaixo**, a partir da pasta raiz do projeto, com o ambiente virtual ativado. Abra-os no VS Code ou no Jupyter, selecionando o kernel `.venv`.
+
+**Passo opcional: `00_juntar_dados.ipynb`**
+
+Só é necessário se você quiser refazer a junção dos dados brutos. Baixe no [Portal de Dados Abertos da UFRN](https://dados.ufrn.br) os CSVs de turmas e de componentes (um por semestre), coloque-os na pasta `dados/` e execute o notebook.
+
+Isso gera `turmas_ufrn.csv` e `componentes_ufrn.csv`. Se você pular este passo, o notebook 01 baixa as tabelas prontas do Google Drive.
+
+**Passo 1: `01_preprocessamento.ipynb`**
+
+1. Crie a pasta `dados/` na raiz do projeto, caso ela não exista.
+2. Execute todas as células, de cima para baixo.
+3. O notebook baixa as bases (`matriculas_ufrn.csv`, `turmas_ufrn.csv` e `componentes_ufrn.csv`), limpa os dados, agrega por turma, mapeia as unidades para centros acadêmicos (usando o `mapa_centros.py`) e padroniza as variáveis.
+4. Saídas geradas em `dados/`:
+   - `turmas_preparadas.csv`: dados interpretáveis, uma linha por turma.
+   - `turmas_X_scaled.csv`: matriz padronizada usada no agrupamento.
+
+> O download da base de matrículas tem cerca de 590 MB e pode levar alguns minutos. Se o `assert` do mapeamento de centros falhar, adicione a unidade indicada no erro ao dicionário `MAPA_CENTRO` do `mapa_centros.py`.
+
+**Passo 2: `02_clustering.ipynb`**
+
+1. Execute todas as células, de cima para baixo.
+2. O notebook escolhe o número de grupos (cotovelo, silhueta e dendrograma de Ward), treina o K-Means, avalia a estabilidade, projeta os grupos com PCA, gera a tabela de perfis e os boxplots e cruza os grupos com variáveis externas (centro, carga horária, turno e semestre).
+3. Saída gerada em `dados/`:
+   - `turmas_clusterizadas.csv`: cada turma com o grupo atribuído.
+
+### 3. Reprodutibilidade
+
+- O K-Means usa semente fixa (`SEED = 42`), então os resultados se repetem a cada execução.
+- Os números do README foram obtidos com os semestres 2022.1 a 2026.1. Se você atualizar as bases, os valores podem mudar.
+
+### 4. Problemas comuns
+
+| Problema | Solução |
+|---|---|
+| `ModuleNotFoundError: mapa_centros` | Confirme que `mapa_centros.py` está na mesma pasta do notebook 01. |
+| `FileNotFoundError` em `dados/...` | Crie a pasta `dados/` e execute o notebook 01 antes do 02. |
+| Erro no `assert` de centros | Adicione a unidade ao dicionário `MAPA_CENTRO` (nome sem acento e em maiúsculas). |
+| Falha no download com `gdown` | Verifique a conexão ou baixe os arquivos manualmente e coloque-os em `dados/`. |

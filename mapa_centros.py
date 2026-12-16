@@ -1,11 +1,9 @@
 """Mapeamento de unidade responsável -> centro acadêmico da UFRN.
+Possui a função normalizar_texto() e mapear_mapa_centro() que é chamada no notebook 01.
 
 Usa um dicionário com os nomes EXATOS (sem acento) das unidades que aparecem em
 `unidade_responsavel`, em vez de busca por palavra-chave (que errava por causa de
 siglas curtas como "CT" e "CE" dentro de outras palavras e pela ordem das regras).
-
-Confira com a estrutura oficial da UFRN as unidades que tiver dúvida
-(por exemplo: IPP, IQ, Design e Morfologia).
 """
 import unicodedata
 import pandas as pd
